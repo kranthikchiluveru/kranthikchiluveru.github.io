@@ -59,6 +59,9 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .how{background:var(--tint)}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:18px;margin-top:20px}
 .grid4 div{border-top:3px solid var(--sky);padding-top:12px}
+.sim{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-top:28px;padding:20px 22px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.sim>div{flex:1 1 28em}
+.sim p{margin:6px 0 0;color:var(--soft)}
 .sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
 .story{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .story header{background:var(--ink);color:var(--bg);padding:12px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
@@ -90,7 +93,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);ga
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Kranthi Chiluveru</b><a href="#work">Work</a><a href="#approach">Approach</a><a href="#sample">Sample</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></nav>
+<nav><div class="wrap"><b>Kranthi Chiluveru</b><a href="#work">Work</a><a href="#approach">Approach</a><a href="delivery-simulator.html">Simulator</a><a href="#sample">Sample</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></nav>
 
 <header class="hero band"><div class="wrap">
   <div class="top">
@@ -154,6 +157,10 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);ga
     <div><h3>Prioritize in the open</h3><p>Trade-offs on value, risk, dependencies and capacity are visible, so stakeholders know what comes out when something goes in.</p></div>
     <div><h3>Run the program, not just the backlog</h3><p>Multi-quarter plans, dependencies across teams, steering committee updates and change management, so leaders always know where things stand.</p></div>
     <div><h3>Prove it worked</h3><p>UAT before every release, then adoption, uptime and feedback afterward to decide what to improve next.</p></div>
+  </div>
+  <div class="sim">
+    <div><h3>See it end to end</h3><p>An interactive simulation of how one requirement moves through my process: EPM review, PRD, tickets, grooming, sprints, QA, UAT and production release, with a step for each role and you signing off at the gates.</p></div>
+    <a class="btn" href="delivery-simulator.html">Open the delivery simulator</a>
   </div>
 </div></section>
 
