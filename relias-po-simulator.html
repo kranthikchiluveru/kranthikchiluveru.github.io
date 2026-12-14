@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Problem to Measurable Outcomes | Product Owner Simulator</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2433;--muted:#5b6475;--line:#dde1e8;--accent:#1f5fa8;--accent-soft:#e6eef8;--ok:#1b7f4b;--ok-soft:#e5f4ec;--warn:#9a5b00;--warn-soft:#fff3dc;--bad:#b3261e;--bad-soft:#fdeceb}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf1;--muted:#9aa3b5;--line:#2c3442;--accent:#7db2ee;--accent-soft:#1f2c3f;--ok:#62c98f;--ok-soft:#16301f;--warn:#f0b35a;--warn-soft:#38290f;--bad:#ff8d85;--bad-soft:#3b1a18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:760px}
+.banner{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.steps li{flex:1 1 130px}
+.steps button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;font-size:14px}
+.steps button .n{display:block;font-size:12px;color:var(--muted)}
+.steps button[aria-current="step"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.steps button.done .n::after{content:" \2713";color:var(--ok)}
+.steps button:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:21px}
+.panel .why{margin:0 0 14px;color:var(--muted);font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text],textarea,select,input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:64px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:transparent;color:var(--accent)}
+.btn.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td input[type=number]{width:74px;padding:5px 6px}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);margin:1px 3px 1px 0}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.lanes{grid-template-columns:1fr}}
+.lane{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.lane h3{margin:0 0 8px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;font-size:14px}
+.card b{display:block}
+.opt{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer;font-weight:400}
+.opt input{margin-right:8px}
+.opt small{display:block;color:var(--muted);margin-left:24px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.roles td:first-child{font-weight:600;white-space:nowrap}
+.gate{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.gate .t{flex:1}
+.gate.pass{border-color:var(--ok);background:var(--ok-soft)}
+.gate.hold{border-color:var(--bad);background:var(--bad-soft)}
+.gate.cur{border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .v{font-size:26px;font-weight:700}
+.kpi .l{font-size:13px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.sim{font-size:11px;font-weight:700;color:var(--warn);letter-spacing:.04em}
+.log{font-size:14px}
+.log .e{border-left:3px solid var(--accent);padding:4px 10px;margin:8px 0}
+.log .e small{color:var(--muted);display:block}
+.ac li{margin:3px 0}
+.foot{font-size:13px;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="https://kranthikchiluveru.github.io/">&larr; Portfolio</a>
+    <a href="https://kranthikchiluveru.github.io/delivery-simulator.html">Original delivery simulator (pharmacy scenario) &rarr;</a>
+  </div>
+  <h1>From Problem to Measurable Outcomes</h1>
+  <p class="sub">An interactive simulation of product ownership: discovery, prioritization, trade-off decisions and approvals, delivery, and outcome measurement after release. Work through the six steps in order; each step has to be completed before the next unlocks.</p>
+  <div class="banner"><b>Hypothetical scenario.</b> The quote-to-order example is illustrative only. It is not based on Relias's actual systems and is not a claim of prior Salesforce implementation experience. All numbers are made up and marked as simulated. My real delivery experience is in the original simulator and in my resume.</div>
+
+  <ol class="steps" id="steps"></ol>
+  <div id="stage"></div>
+
+  <div class="panel">
+    <h2>Decision log</h2>
+    <p class="why">Every decision records the options, trade-offs, owner, rationale and date. AI assistants can draft and flag risks; people make and own the decisions.</p>
+    <div class="log" id="log"><em>No decisions yet.</em></div>
+  </div>
+  <p class="foot">Scripted sample content for a demonstration. No real tickets, code, customers or releases are involved.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var TODAY=new Date().toISOString().slice(0,10);
+var S={step:0,unlocked:0,intake:null,items:[],confirmedRank:false,conflict:null,handoff:false,gates:[0,0,0,0],gateIdx:0,launched:false,logs:[]};
+var NAMES=["Discover","Prioritize","Decide","Roadmap, scope &amp; handoff","Deliver","Measure"];
+
+S.items=[
+ {id:"disc",name:"Discount approvals",R:80,I:3,C:90,E:4,mand:false,why:"",val:"High",imp:"High",risk:"Medium",dep:"Pricing rules",cap:"1 sprint of capacity"},
+ {id:"onb",name:"Onboarding automation",R:100,I:3,C:85,E:5,mand:false,why:"",val:"High",imp:"High",risk:"Medium",dep:"Order data, implementation tool",cap:"2 sprints"},
+ {id:"case",name:"Support case routing",R:70,I:2,C:80,E:3,mand:false,why:"",val:"Medium",imp:"Medium",risk:"Low",dep:"Case categories",cap:"1 sprint"},
+ {id:"debt",name:"Platform technical debt",R:100,I:2,C:95,E:4,mand:false,why:"",val:"Medium",imp:"Medium",risk:"High if ignored",dep:"Architect standards",cap:"1.5 sprints"}
+];
+var STORIES={
+ onb:{epic:"Automated order-to-onboarding handoff",story:"As an implementation coordinator, I want validated order details available in the implementation tool so that I can start onboarding without re-entering data.",ac:["An approved, complete order creates exactly one implementation record.","Required fields map correctly from the order to the implementation record.","Incomplete orders are flagged and held, not passed on.","Retrying a failed handoff does not create duplicate records.","Failures are visible to authorized staff.","Business users validate the handoff in UAT before release."]},
+ disc:{epic:"Faster discount approvals",story:"As a pricing approver, I want discount requests routed with the deal context so that I can approve or decline quickly without chasing details.",ac:["Requests above the discount threshold route to the right approver.","The approver sees quote value, term and discount reason.","Approval or rejection is recorded with who and when.","Finance can report on discounts approved by period.","Business users validate approval rules in UAT."]},
+ case:{epic:"Smarter support case routing",story:"As a client care agent, I want new cases routed to the right queue so that clients get answers faster.",ac:["Cases are assigned a category and queue on creation.","Unmatched cases go to a visible default queue.","Routing rules can be changed by an authorized admin.","Time to first response is measurable per queue.","Business users validate routing in UAT."]},
+ debt:{epic:"Reduce platform technical debt",story:"As a platform owner, I want the highest-risk technical debt fixed so that releases stay stable and supportable.",ac:["Items are agreed with the architect against platform standards.","Each item has a measurable risk reduction.","No regression in existing quote and order flows.","Release notes list what changed for users.","Business users validate critical flows in UAT."]}
+};
+var KPI=[
+ {k:"Onboarding duration",b:"10 days",t:"4 days",a:"4.5 days",pct:92,own:"Professional Services lead",src:"Implementation records, start to go-live date",win:"First 90 days after release"},
+ {k:"Order accuracy",b:"90%",t:"99%",a:"98.6%",pct:95,own:"Finance operations",src:"Order exceptions report",win:"Monthly, first 3 months"},
+ {k:"Manual processing per order",b:"30 min",t:"5 min",a:"6 min",pct:96,own:"Client Care lead",src:"Time sample plus workflow logs",win:"Weekly for 8 weeks"},
+ {k:"Workflow adoption",b:"Not established",t:"90% or higher",a:"82%",pct:82,own:"Product Owner",src:"Share of orders using the automated handoff",win:"Weekly for 8 weeks"}
+];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rice(it){return it.R*it.I*(it.C/100)/it.E}
+function ranked(){return S.items.slice().sort(function(a,b){
+  if(a.mand!==b.mand) return a.mand?-1:1;
+  return rice(b)-rice(a)})}
+function log(title,opts,trade,owner,why){S.logs.push({title:title,opts:opts,trade:trade,owner:owner,why:why,date:TODAY});renderLog()}
+function renderLog(){
+  var el=$("log");
+  if(!S.logs.length){el.innerHTML="<em>No decisions yet.</em>";return}
+  el.innerHTML=S.logs.map(function(l){return '<div class="e"><b>'+esc(l.title)+'</b><small>'+esc(l.date)+' &middot; Owner: '+esc(l.owner)+'</small>Options: '+esc(l.opts)+'<br>Trade-offs: '+esc(l.trade)+'<br>Rationale: '+esc(l.why)+'</div>'}).join("")
+}
+function renderSteps(){
+  $("steps").innerHTML=NAMES.map(function(n,i){
+    var cls=i<S.unlocked?"done":"";
+    return '<li><button class="'+cls+'" data-i="'+i+'" '+(i>S.unlocked?"disabled":"")+(i===S.step?' aria-current="step"':"")+'><span class="n">Step '+(i+1)+'</span>'+n+'</button></li>'
+  }).join("");
+  Array.prototype.forEach.call($("steps").querySelectorAll("button"),function(b){b.onclick=function(){S.step=+b.dataset.i;render()}})
+}
+function advance(to){if(to>S.unlocked)S.unlocked=to;S.step=to;render();window.scrollTo({top:0,behavior:"smooth"})}
+
+/* STEP 1 */
+function step1(){
+  var d=S.intake||{stake:"Professional Services",prob:"A customer buys 500 licenses. Order details are copied by hand from the order into the implementation tool, which delays the start of onboarding and causes data-entry errors.",out:"Implementation starts within 4 days of order approval, with no re-keying of order data.",base:"10 days from order to onboarding start; about 30 minutes of manual processing per order",targ:"4 days; 5 minutes per order",urg:"High",dep:"Order data model, implementation tool access",risk:"Data mismatch could start onboarding with the wrong license count"};
+  return '<div class="panel"><h2>1. Discover: intake</h2><p class="why">The Product Owner defines the problem and the success measure before any work is committed. A problem statement and a success measure are required.</p>'+
+  '<div class="grid2"><div><label for="f_stake">Stakeholder</label><input type="text" id="f_stake" value="'+esc(d.stake)+'"></div>'+
+  '<div><label for="f_urg">Urgency</label><select id="f_urg">'+["Low","Medium","High"].map(function(o){return '<option'+(o===d.urg?" selected":"")+'>'+o+'</option>'}).join("")+'</select></div></div>'+
+  '<label for="f_prob">Problem statement (required)</label><textarea id="f_prob">'+esc(d.prob)+'</textarea>'+
+  '<label for="f_out">Desired outcome and success measure (required)</label><textarea id="f_out">'+esc(d.out)+'</textarea>'+
+  '<div class="grid2"><div><label for="f_base">Baseline</label><input type="text" id="f_base" value="'+esc(d.base)+'"></div><div><label for="f_targ">Target</label><input type="text" id="f_targ" value="'+esc(d.targ)+'"></div>'+
+  '<div><label for="f_dep">Dependencies</label><input type="text" id="f_dep" value="'+esc(d.dep)+'"></div><div><label for="f_risk">Risk</label><input type="text" id="f_risk" value="'+esc(d.risk)+'"></div></div>'+
+  '<div class="err" id="e1" role="alert"></div><div class="row"><button class="btn" id="go1">Move to prioritization</button></div></div>'
+}
+function bind1(){
+  $("go1").onclick=function(){
+    var v=function(i){return $(i).value.trim()};
+    if(v("f_prob").length<15){$("e1").textContent="Add a problem statement before moving this initiative forward.";return}
+    if(v("f_out").length<10){$("e1").textContent="Add a desired outcome and success measure before moving forward.";return}
+    S.intake={stake:v("f_stake"),prob:v("f_prob"),out:v("f_out"),base:v("f_base"),targ:v("f_targ"),urg:v("f_urg"),dep:v("f_dep"),risk:v("f_risk")};
+    log("Intake accepted: order-to-onboarding handoff","Accept, send back for detail, or decline","Accepting uses discovery time but keeps the problem and measure explicit","Product Owner","Problem and success measure are defined, so the initiative can be scored against others.");
+    advance(1)
+  }
+}
+
+/* STEP 2 */
+function step2(){
+  var rk=ranked();
+  var rows=rk.map(function(it,i){
+    return '<tr data-row="'+it.id+'"><td class="rk">'+(i+1)+'</td><td><b>'+esc(it.name)+'</b>'+(it.mand?' <span class="chip bad">Mandatory</span>':"")+'<br><span class="chip">Value: '+it.val+'</span><span class="chip">Customer impact: '+it.imp+'</span><span class="chip">Risk: '+esc(it.risk)+'</span><span class="chip">Dependency: '+esc(it.dep)+'</span><span class="chip">Capacity: '+esc(it.cap)+'</span></td>'+
+    ['R','I','C','E'].map(function(f){return '<td><input type="number" aria-label="'+f+' for '+esc(it.name)+'" data-id="'+it.id+'" data-f="'+f+'" value="'+it[f]+'" min="'+(f==="C"?1:0.5)+'" max="'+(f==="C"?100:(f==="I"?3:9999))+'" step="'+(f==="I"?0.5:1)+'"></td>'}).join("")+
+    '<td><b class="sc">'+rice(it).toFixed(1)+'</b></td><td><label style="margin:0;font-weight:400"><input type="checkbox" data-m="'+it.id+'" '+(it.mand?"checked":"")+'> Mandatory</label></td></tr>'
+  }).join("");
+  var mand=S.items.filter(function(i){return i.mand})[0];
+  return '<div class="panel"><h2>2. Prioritize</h2><p class="why">Score on a common scale. Reach = users affected per quarter. Impact = 0.5 to 3. Confidence = percent. Effort = person-months. RICE = Reach &times; Impact &times; Confidence &divide; Effort. The business factors beside each name are what the ranking is checked against. All inputs are illustrative. Edit any value and the list re-ranks.</p>'+
+  '<div class="scroll"><table><thead><tr><th>#</th><th>Initiative</th><th>Reach</th><th>Impact</th><th>Conf. %</th><th>Effort</th><th>RICE</th><th>Override</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  (mand?'<label for="f_why">Rationale for mandatory security or compliance override: '+esc(mand.name)+' (required)</label><textarea id="f_why">'+esc(mand.why)+'</textarea>':"")+
+  '<div class="err" id="e2" role="alert"></div><div class="row"><button class="btn" id="go2">Confirm ranking</button><span class="why" style="margin:0">Mandatory security or compliance work can override the score, but only with a documented reason.</span></div></div>'
+}
+function refresh2(){
+  var tb=document.querySelector("#stage tbody");
+  ranked().forEach(function(it,i){
+    var tr=tb.querySelector('tr[data-row="'+it.id+'"]');
+    tr.querySelector(".rk").textContent=i+1;
+    tr.querySelector(".sc").textContent=rice(it).toFixed(1);
+    tb.appendChild(tr)
+  })
+}
+function bind2(){
+  Array.prototype.forEach.call(document.querySelectorAll("#stage input[type=number]"),function(inp){
+    inp.onchange=function(){var it=S.items.filter(function(x){return x.id===inp.dataset.id})[0];var v=parseFloat(inp.value);if(isNaN(v)||v<=0)v=1;it[inp.dataset.f]=v;inp.value=v;refresh2()}});
+  Array.prototype.forEach.call(document.querySelectorAll("#stage input[data-m]"),function(cb){
+    cb.onchange=function(){S.items.forEach(function(x){x.mand=false;x.why=""});if(cb.checked){S.items.filter(function(x){return x.id===cb.dataset.m})[0].mand=true}setTimeout(render,0)}});
+  var w=$("f_why");if(w)w.oninput=function(){S.items.filter(function(x){return x.mand})[0].why=w.value};
+  $("go2").onclick=function(){
+    var m=S.items.filter(function(x){return x.mand})[0];
+    if(m&&m.why.trim().length<10){$("e2").textContent="Document the reason for the mandatory override before confirming.";return}
+    var rk=ranked();
+    log("Ranking confirmed","Re-score inputs, apply a mandatory override, or leave as scored","Scores guide the order but do not replace judgement"+(m?"; override applied to "+m.name:""),"Product Owner","Order: "+rk.map(function(i){return i.name+" ("+rice(i).toFixed(1)+")"}).join(", ")+(m?". Override reason: "+m.why:""));
+    S.confirmedRank=true;advance(2)
+  }
+}
+
+/* STEP 3 */
+function step3(){
+  var roles=[["Product Owner","Owns problem, value, roadmap, priority, acceptance and outcomes."],["Systems Engineering Manager","Validates capacity, estimates, delivery commitments and engineering assignments."],["Salesforce Architect","Approves technical design, integration, security and platform standards."],["Business stakeholders","Validate business rules, UAT, readiness and adoption."],["AI assistants","Draft requirements, surface risks and suggest tests. Humans approve every decision."]];
+  var c=S.conflict;
+  return '<div class="panel"><h2>3. Decide: a stakeholder conflict</h2><p class="why">Finance wants discount approvals first to reduce revenue leakage. Professional Services wants onboarding automation first because a large customer is waiting. There is capacity for one in the next cycle. Choose, defer or escalate, and give a reason.</p>'+
+  '<label class="opt"><input type="radio" name="dec" value="disc"> Prioritize discount approvals<small>Trade-off: protects revenue accuracy, but the 500-license customer keeps waiting on manual handoff.</small></label>'+
+  '<label class="opt"><input type="radio" name="dec" value="onb"> Prioritize onboarding automation<small>Trade-off: shortens time to value for customers, but discount leakage continues another cycle.</small></label>'+
+  '<label class="opt"><input type="radio" name="dec" value="defer"> Defer both one cycle for more data<small>Trade-off: avoids a poor call, but both teams wait and trust can drop.</small></label>'+
+  '<label class="opt"><input type="radio" name="dec" value="esc"> Escalate to Revenue Technology leadership<small>Trade-off: gets a direction on competing business goals, but slows the decision.</small></label>'+
+  '<label for="f_dwhy">Reason (required)</label><textarea id="f_dwhy" placeholder="Why this option, and what would change your mind?"></textarea>'+
+  '<div class="err" id="e3" role="alert"></div><div class="row"><button class="btn" id="go3">Record decision</button></div></div>'+
+  '<div class="panel"><h2>Who decides what</h2><p class="why">The Product Owner sets the what, why and when. Engineering and architecture own how and capacity. AI never approves anything.</p><div class="scroll"><table class="roles"><tbody>'+roles.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join("")+'</tbody></table></div></div>'
+}
+function bind3(){
+  $("go3").onclick=function(){
+    var sel=document.querySelector("input[name=dec]:checked");
+    if(!sel){$("e3").textContent="Choose an option.";return}
+    var why=$("f_dwhy").value.trim();
+    if(why.length<10){$("e3").textContent="Give a reason for the decision.";return}
+    var lbl={disc:"Prioritize discount approvals",onb:"Prioritize onboarding automation",defer:"Defer both one cycle",esc:"Escalate to leadership"}[sel.value];
+    S.conflict={choice:sel.value,why:why};
+    log("Conflict resolved: Finance vs Professional Services","Prioritize discounts; prioritize onboarding; defer; escalate","See options above",sel.value==="esc"?"Product Owner (escalated)":"Product Owner",lbl+". "+why);
+    advance(3)
+  }
+}
+
+/* STEP 4 */
+
+var SCOPE={
+ onb:["Create exactly one implementation record per approved order","Map required order fields to the implementation record","Hold and flag incomplete orders","Prevent duplicate records when a handoff is retried","Show handoff failures to authorized staff","Status dashboard for implementation coordinators","Automatic creation of customer user accounts"],
+ disc:["Route requests above the discount threshold to the right approver","Show quote value, term and reason to the approver","Record who approved or rejected, and when","Finance report of discounts approved by period","Mobile approval notifications","Automatic approval for low-risk renewals"],
+ case:["Assign a category and queue when a case is created","Default queue for unmatched cases","Admin screen to change routing rules","First-response time report per queue","Suggested replies for agents","Routing by customer sentiment"],
+ debt:["Fix the items the architect flagged as high risk","Regression check of quote and order flows","Release notes listing user-visible changes","Clean up unused fields and reports","Full redesign of the quote template"]
+};
+var BUCKETS=["Must","Should","Could","Won't"];
+function scopeOf(id){S.scope=S.scope||{};S.scope[id]=S.scope[id]||{v:{},why:""};return S.scope[id]}
+function scopeStatus(id){
+  var sc=scopeOf(id),list=SCOPE[id],n=list.length,set=0,c={"Must":0,"Should":0,"Could":0,"Won't":0};
+  list.forEach(function(x,i){var v=sc.v[i];if(v){set++;c[v]++}});
+  var msg="",ok=false;
+  if(set<n)msg="Classify every item ("+set+" of "+n+" done).";
+  else if(c.Must===0)msg="A release needs at least one Must.";
+  else if(c.Must/n>0.6&&sc.why.trim().length<10)msg="More than 60% of items are Musts. Reclassify, or explain below why none of these can slip.";
+  else ok=true;
+  return {ok:ok,msg:msg,c:c,n:n}
+}
+function deferredScope(id){
+  var sc=scopeOf(id);
+  return SCOPE[id].filter(function(x,i){return sc.v[i]==="Could"||sc.v[i]==="Won't"})
+}
+function nowItem(){
+  var c=S.conflict.choice,rk=ranked();
+  if(c==="disc"||c==="onb")return S.items.filter(function(i){return i.id===c})[0];
+  return rk[0]
+}
+
+function scopePanel(now){
+  var sc=scopeOf(now.id),rows=SCOPE[now.id].map(function(t,i){
+    return '<tr><td>'+esc(t)+'</td><td><select class="sc-sel" data-i="'+i+'" aria-label="Scope for: '+esc(t)+'"><option value="">Choose</option>'+BUCKETS.map(function(b){return '<option value="'+b+'"'+(sc.v[i]===b?" selected":"")+'>'+b+'</option>'}).join("")+'</select></td></tr>'
+  }).join("");
+  return '<div class="panel"><h2>Scope this release (MoSCoW)</h2><p class="why">RICE ranked the initiatives. MoSCoW now decides what this release must contain. <b>Must:</b> the release fails without it. <b>Should:</b> important, with a workaround. <b>Could:</b> only if capacity allows. <b>Won&rsquo;t:</b> agreed out of this release, not out forever; it returns to the backlog.</p>'+
+  '<div class="scroll"><table><thead><tr><th>Scope item for &ldquo;'+esc(now.name)+'&rdquo;</th><th style="width:150px">Decision</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div id="scopeSum" style="margin:10px 0"></div>'+
+  '<label for="f_swhy">Scope note (required only when more than 60% are Musts)</label><textarea id="f_swhy">'+esc(sc.why)+'</textarea>'+
+  '<div class="err" id="scopeMsg" role="status"></div></div>'
+}
+function step4(){
+  var now=nowItem(),rk=ranked().filter(function(i){return i.id!==now.id});
+  var c=S.conflict.choice;
+  var nowTxt=(c==="defer"||c==="esc")?'<div class="card"><b>Pending</b>Decision '+(c==="defer"?"deferred one cycle":"escalated")+'. Showing the top-ranked item, '+esc(now.name)+', as a placeholder.</div>':"";
+  var lane=function(h,list,st){return '<div class="lane"><h3>'+h+'</h3>'+list.map(function(i){return '<div class="card"><b>'+esc(i.name)+'</b>Outcome: '+esc(i.imp)+' customer impact<br>Owner: Product Owner<br>Depends on: '+esc(i.dep)+'<br><span class="chip '+(st==="In progress"?"ok":"")+'">'+st+'</span></div>'}).join("")+'</div>'};
+  var st=STORIES[now.id];
+  var gates=[["Systems Engineering Manager has validated capacity and the estimate","em"],["Salesforce Architect has approved the design, integration and security approach","ar"],["Business stakeholders have confirmed the business rules","bs"]];
+  return '<div class="panel"><h2>4. Roadmap, scope and handoff</h2><p class="why">Now, Next and Later from the confirmed ranking and the decision. Then the release scope is set with MoSCoW, and engineering and architecture approve the how before work starts.</p>'+
+  '<div class="lanes"><div class="lane"><h3>Now</h3>'+nowTxt+'<div class="card"><b>'+esc(now.name)+'</b>Outcome: '+esc(now.imp)+' customer impact<br>Owner: Product Owner<br>Depends on: '+esc(now.dep)+'<br><span class="chip ok">In progress</span></div></div>'+lane("Next",rk.slice(0,2),"Planned")+lane("Later",rk.slice(2),"Backlog")+'</div></div>'+
+  '<div class="panel"><h2>Epic and stories (AI-drafted, human-approved)</h2><p class="why">An AI assistant drafts. The Product Owner edits and owns it.</p><p><b>Epic:</b> '+esc(st.epic)+'</p><p><b>Story:</b> '+esc(st.story)+'</p><p><b>Acceptance criteria</b></p><ul class="ac">'+st.ac.map(function(a){return '<li>'+esc(a)+'</li>'}).join("")+'</ul></div>'+scopePanel(now)+'<div class="panel"><h2>Approvals before handoff</h2><p class="why">Handoff unlocks when scope is set and all three owners have approved.</p>'+gates.map(function(g){return '<label class="opt" style="margin:6px 0"><input type="checkbox" class="appr" data-k="'+g[1]+'"> '+g[0]+'</label>'}).join("")+
+  '<div class="row"><button class="btn" id="go4" disabled>Hand off to delivery</button></div></div>'
+}
+function bind4(){
+  var now=nowItem(),chk=document.querySelectorAll(".appr"),btn=$("go4");
+  var upd=function(){
+    var st=scopeStatus(now.id);
+    $("scopeMsg").textContent=st.msg;
+    $("scopeSum").innerHTML=BUCKETS.map(function(b){return '<span class="chip '+(b==="Must"?"bad":(b==="Should"?"warn":(b==="Could"?"":"ok")))+'">'+b+': '+st.c[b]+'</span>'}).join("");
+    btn.disabled=!(st.ok&&Array.prototype.every.call(chk,function(c){return c.checked}))
+  };
+  Array.prototype.forEach.call(chk,function(c){c.onchange=upd});
+  Array.prototype.forEach.call(document.querySelectorAll(".sc-sel"),function(sel){sel.onchange=function(){scopeOf(now.id).v[sel.dataset.i]=sel.value;upd()}});
+  $("f_swhy").oninput=function(){scopeOf(now.id).why=this.value;upd()};
+  upd();
+  btn.onclick=function(){
+    var st=scopeStatus(now.id),d=deferredScope(now.id);
+    log("Release scope set (MoSCoW): "+now.name,"Must / Should / Could / Won't for each scope item","Fewer Musts protect the date; more Musts raise delivery risk. Deferred: "+(d.length?d.join("; "):"none"),"Product Owner with Engineering Manager","Must "+st.c.Must+", Should "+st.c.Should+", Could "+st.c.Could+", Won't "+st.c["Won't"]+(scopeOf(now.id).why.trim()?". Note: "+scopeOf(now.id).why.trim():"."));
+    log("Handed off to delivery: "+now.name,"Proceed, or return for design changes","Proceeding commits engineering capacity for the cycle","Product Owner with Engineering Manager and Architect","Scope, capacity, design and business rules approved by their owners.");
+    S.handoff=true;advance(4)
+  }
+}
+
+/* STEP 5 */
+var GATES=[["Build and developer testing","Engineering completes the work and tests it in the development environment."],["QA validation","QA tests against every acceptance criterion, including retries and failures."],["UAT sign-off","Business users validate the workflow in UAT. Their sign-off is required."],["Release readiness","Communications, enablement and training are ready, and a rollback plan exists."]];
+function step5(){
+  var h='<div class="panel"><h2>5. Deliver: validation and acceptance</h2><p class="why">This step passes the work to the existing delivery workflow. Gates run in order and cannot be skipped. Request changes sends it back for rework, and the reason is logged. See the <a href="https://kranthikchiluveru.github.io/delivery-simulator.html">original simulator</a> for the full delivery flow.</p>';
+  GATES.forEach(function(g,i){
+    var s=S.gates[i],cls=s===1?"pass":(s===2?"hold":(i===S.gateIdx?"cur":""));
+    h+='<div class="gate '+cls+'"><div class="t"><b>'+(i+1)+'. '+g[0]+'</b><br>'+g[1]+(s===1?'<br><span class="chip ok">Approved</span>':"")+(s===2?'<br><span class="chip bad">Changes requested</span>':"")+'</div>'+
+    (i===S.gateIdx&&s!==1?'<div style="min-width:220px"><input type="text" id="f_chg" aria-label="Reason if requesting changes" placeholder="Reason, if requesting changes"><div class="row" style="margin-top:8px"><button class="btn" data-a="ok">Approve</button> <button class="btn bad" data-a="chg">Request changes</button></div></div>':"")+'</div>'
+  });
+  var done=S.gates.every(function(x){return x===1});
+  h+='<div class="err" id="e5" role="alert"></div><div class="row"><button class="btn" id="go5" '+(done?"":"disabled")+'>Release and start measuring</button></div></div>';
+  return h
+}
+function bind5(){
+  Array.prototype.forEach.call(document.querySelectorAll(".gate button"),function(b){
+    b.onclick=function(){
+      var i=S.gateIdx,g=GATES[i][0];
+      if(b.dataset.a==="ok"){S.gates[i]=1;log("Gate approved: "+g,"Approve or request changes","Approving moves toward release","Accountable owner for this gate","Criteria met.");if(i<GATES.length-1)S.gateIdx++;render()}
+      else{
+        var why=$("f_chg").value;
+        if(!why||why.trim().length<5){$("e5").textContent="Give a reason when requesting changes.";return}
+        log("Changes requested at: "+g,"Approve or request changes","Rework adds time but prevents a poor release","Accountable owner for this gate",why.trim());
+        S.gates[i]=0;render()
+      }
+    }});
+  var g=$("go5");if(g)g.onclick=function(){log("Released","Release now or hold","Release starts the measurement window","Product Owner","All gates passed.");advance(5)}
+}
+
+/* STEP 6 */
+function step6(){
+  var h='<div class="panel"><h2>6. Measure outcomes</h2><p class="why">Releasing is not the finish line. The outcome is judged against the baseline and the target, with a data source, an owner and a measurement window agreed up front.</p>'+
+  '<div class="scroll"><table><thead><tr><th>Metric</th><th>Baseline</th><th>Illustrative target</th><th>Owner</th><th>Data source</th><th>Window</th></tr></thead><tbody>'+
+  KPI.map(function(k){return '<tr><td><b>'+k.k+'</b></td><td>'+k.b+'</td><td>'+k.t+'</td><td>'+k.own+'</td><td>'+k.src+'</td><td>'+k.win+'</td></tr>'}).join("")+'</tbody></table></div>'+
+  '<div class="row"><button class="btn" id="go6" '+(S.launched?"disabled":"")+'>Simulate 90 days after launch</button></div>';
+  if(S.launched){
+    h+='<p class="sim">SIMULATED RESULTS, NOT REAL DATA</p><div class="kpis">'+KPI.map(function(k){return '<div class="kpi"><div class="l">'+k.k+'</div><div class="v">'+k.a+'</div><div class="l">Baseline '+k.b+' &middot; Target '+k.t+'</div><div class="bar"><i style="width:'+k.pct+'%"></i></div></div>'}).join("")+'</div>'+
+    '<h3>What the Product Owner does with this</h3><ul class="ac"><li><b>Adoption is below target (82% vs 90%).</b> Follow-up backlog item: enablement and a short training for the teams still re-keying orders.</li><li><b>Manual processing is close to target (6 vs 5 minutes).</b> Follow-up item: find the exception types that still need hand work.</li><li><b>Collect feedback</b> from implementation coordinators and Client Care in the next review, and add what they raise to the backlog.</li></ul>'+
+    '<div class="row"><button class="btn sec" id="restart">Start over</button></div>'
+  }
+  return h+'</div>'
+}
+function bind6(){
+  var g=$("go6");if(g)g.onclick=function(){S.launched=true;log("Outcome review (simulated)","Close the initiative, iterate, or add follow-up items","Closing early frees capacity but risks leaving adoption low","Product Owner","Adoption below target, so follow-up items were added to the backlog.");render()};
+  var r=$("restart");if(r)r.onclick=function(){location.reload()}
+}
+
+var VIEWS=[[step1,bind1],[step2,bind2],[step3,bind3],[step4,bind4],[step5,bind5],[step6,bind6]];
+function render(){
+  renderSteps();
+  var v=VIEWS[S.step];$("stage").innerHTML=v[0]();v[1]();
+  renderLog()
+}
+render()
+})();
+</script>
+</body>
+</html>
