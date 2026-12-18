@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discovery brief: keep a custom quantity when strength changes</title>
+<style>
+@page{size:Letter;margin:.45in}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172b42;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.sheet{max-width:860px;margin:20px auto;background:#fff;border:1px solid #dce4ec;border-radius:10px;padding:28px 34px}
+.top{font-size:13px;margin:0 0 6px}.top a{color:#126b70;text-decoration:none}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#52677b;margin:0}
+h1{font-size:22px;margin:2px 0 4px;color:#16334c}
+h2{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#126b70;margin:14px 0 4px;border-bottom:1px solid #dce4ec;padding-bottom:2px}
+h3{font-size:14px;margin:12px 0 3px;color:#16334c}
+p{margin:3px 0}ul,ol{margin:3px 0 3px 18px;padding:0}li{margin:1px 0}
+.sub{color:#52677b;margin:0 0 6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.cols>div{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13px;break-inside:avoid}h2{break-after:avoid}td,th{border:1px solid #dce4ec;padding:4px 7px;text-align:left;vertical-align:top}th{background:#eef4f7}
+pre{background:#f3f6fa;border:1px solid #dce4ec;border-radius:6px;padding:8px 10px;margin:4px 0 8px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{border-left:4px solid #126b70;background:#edf7f7;padding:6px 10px;margin:6px 0}
+.pb{page-break-before:always;break-before:page}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.sheet{padding:18px}}
+@media print{body{background:#fff;font-size:9.5pt;line-height:1.38}.sheet{border:0;margin:0;padding:0;max-width:none;border-radius:0}.top{display:none}h1{font-size:15pt}h2{margin-top:9px}pre{font-size:9pt}}
+</style>
+<div class="sheet">
+<p class="top"><a href="./">&larr; Portfolio</a></p>
+<p class="tag">Illustrative product discovery brief &middot; client-neutral</p>
+<h1>Keep a custom quantity when the strength changes</h1>
+<p class="sub">Prescription savings site and apps &middot; Discovery brief for the leadership team &middot; Prepared by a Technical Product Owner</p>
+
+<h2>Problem</h2>
+<p>On a drug page, a consumer sets a custom quantity (for example, 85 tablets) and checks the price. If they then switch the strength (40 mg to 20 mg), the quantity resets to the default of 30. They lose their entry, must retype it, and may read a price for a quantity they did not choose.</p>
+
+<h2>How we found it</h2>
+<ul><li>A small number of customer complaints (about 3) described the reset.</li>
+<li>Senior leadership reviewed the behavior and supports changing it.</li>
+<li>Quantity-change and strength-change events are already tracked, so the impact can be measured without new instrumentation.</li>
+<li>The reset is intentional. This is a rule change, not a defect, so we must learn why the rule exists before changing it.</li></ul>
+
+<h2>Proposed change</h2>
+<p>When the strength changes, keep the consumer's custom quantity if it is valid and priced for the new strength. If it is not, fall back to the default quantity and show a short message that the quantity changed. The change applies to every client site and every app.</p>
+
+<h2>Discovery and internal validation</h2>
+<table><tr><th style="width:24%">Team</th><th>What we confirm</th></tr>
+<tr><td>Engineering</td><td>Why the default resets today, which services set it, and the effort in story points.</td></tr>
+<tr><td>Pricing and data</td><td>Which quantities are valid and priced for each strength and form.</td></tr>
+<tr><td>Design</td><td>Behavior and wording of the message when a quantity cannot be kept.</td></tr>
+<tr><td>Compliance</td><td>Any rule on quantities or how prices are displayed.</td></tr>
+<tr><td>Client sites and apps</td><td>Whether one shared component serves all sites, and what each site must test.</td></tr>
+<tr><td>QA</td><td>Test coverage across drugs, strengths, forms, sites and devices.</td></tr></table>
+
+<div class="cols"><div>
+<h2>Measurable success</h2>
+<p>Measured on sessions where a consumer sets a custom quantity, then changes strength.</p>
+<ul><li><b>Primary:</b> coupon action rate (get, print or send).</li>
+<li><b>Supporting:</b> quantity re-entry rate, exit rate after a strength change, time from strength change to coupon action, support contacts about the reset.</li>
+<li><b>Guardrails:</b> zero pricing mismatches; share of changes that fall back to the default; page errors and load time; results by site and app.</li></ul>
+<p>Baseline comes from existing events. Targets are set after the baseline is pulled.</p>
+</div><div>
+<h2>Risks and guardrails</h2>
+<ul><li>Showing a price for a quantity that is not valid for the new strength. Guardrail: zero pricing mismatches.</li>
+<li>One change reaches every site and app. Mitigation: staged rollout or A/B test on a share of traffic first.</li>
+<li>The original reason for the reset may still apply. Mitigation: confirm it before build.</li></ul>
+</div></div>
+
+<h2>Decisions and next steps</h2>
+<ol><li>Confirm why the reset was built, with engineering and pricing.</li>
+<li>Pull the baseline from existing events and set targets.</li>
+<li>Approve the rule: keep if valid, otherwise default with a message.</li>
+<li>Estimate with the team, then plan a staged release and a post-release review.</li></ol>
+</div>
+
+<div class="sheet pb">
+<p class="tag">User story</p>
+<h1>Keep the custom quantity when the strength changes</h1>
+
+<h2>Description</h2>
+<p><b>As a</b> consumer looking up a drug price, <b>I want</b> my custom quantity to stay when I change the strength, <b>so that</b> I do not have to re-enter it and I see the price for the quantity I chose.</p>
+
+<h2>Context and background</h2>
+<ul><li>Today the quantity resets to the default for the new strength (for example, 30), even after the consumer sets a custom value.</li>
+<li>The reset is intentional. Default quantities and prices differ by strength and form, so the change depends on confirming which quantities are valid for each.</li>
+<li>A small number of complaints and leadership support prompted the change. It applies to every client site and every app.</li>
+<li>Assumption to confirm: "valid" means the quantity is allowed and has a price for the new strength and form.</li></ul>
+
+<h2>Acceptance criteria</h2>
+<ol><li>When the consumer changes strength, a custom quantity that is valid for the new strength is kept.</li>
+<li>The price updates to match the new strength and the kept quantity.</li>
+<li>If the quantity is not valid for the new strength, it changes to the default and a message states the change.</li>
+<li>If the consumer has not set a custom quantity, the default behavior is unchanged.</li>
+<li>The behavior is the same on every client site and app.</li>
+<li>Quantity-change and strength-change events keep firing, and the quantity is marked as kept or reset.</li>
+<li>No price is shown for a quantity that is not valid.</li></ol>
+
+<h2>Gherkin scenarios</h2>
+<pre>Scenario: Keep a valid custom quantity when strength changes
+  Given the consumer is on a drug page with strength 40 mg
+  And the consumer sets the quantity to 85
+  When the consumer selects strength 20 mg
+  And 85 is valid for 20 mg
+  Then the quantity remains 85
+  And the price shown is for 20 mg at quantity 85
+
+Scenario: Reset when the custom quantity is not valid for the new strength
+  Given the consumer has set a custom quantity on strength 40 mg
+  When the consumer selects a strength where that quantity is not valid
+  Then the quantity changes to the default for that strength
+  And a message says the quantity was changed
+
+Scenario: Default behavior without a custom quantity
+  Given the consumer has not changed the default quantity
+  When the consumer selects a different strength
+  Then the quantity shows the default for the new strength
+
+Scenario: Same behavior on every site and app
+  Given a consumer sets a custom quantity on any client site or app
+  When the consumer changes strength
+  Then the quantity is handled by the same rule</pre>
+
+<h2>Success metrics</h2>
+<table><tr><th style="width:22%">Type</th><th style="width:42%">Metric</th><th>How it is measured</th></tr>
+<tr><td>Primary</td><td>Coupon action rate (get, print, send) for sessions with a custom quantity and a strength change</td><td>Existing events, compared before and after, or in an A/B test</td></tr>
+<tr><td>Supporting</td><td>Quantity re-entry rate after a strength change</td><td>Quantity-change event following a strength-change event; should fall close to zero</td></tr>
+<tr><td>Supporting</td><td>Exit rate after a strength change; time to coupon action</td><td>Session analytics for the affected group</td></tr>
+<tr><td>Supporting</td><td>Support contacts about the reset</td><td>Support ticket tags; small volume, so a sanity check</td></tr>
+<tr><td>Guardrail</td><td>Pricing mismatches; share of strength changes that fall back to the default</td><td>Pricing checks and a kept-or-reset field on the quantity event; target of zero mismatches</td></tr>
+<tr><td>Guardrail</td><td>Page errors, load time, results by client site and app</td><td>Error and performance monitoring, split by site and app</td></tr></table>
+<p>Targets are set after the baseline is pulled from existing events. Review after a few weeks, once enough affected sessions have accumulated.</p>
+
+<h2>QA validation steps</h2>
+<ol><li>Open a drug page. Set the quantity to 85 on 40 mg. Switch to 20 mg. Confirm 85 remains, if valid, and the price matches the pricing source.</li>
+<li>Repeat for each strength of at least three drugs, and for tablet and non-tablet forms.</li>
+<li>Choose a quantity that is not valid for another strength. Switch strength. Confirm the default and the message appear.</li>
+<li>Leave the default quantity alone. Switch strength. Confirm the default for the new strength appears.</li>
+<li>Run steps 1 to 4 on every client site, in the iOS and Android apps, and on desktop and mobile browsers.</li>
+<li>Check that the quantity and strength events fire, with kept or reset recorded.</li>
+<li>Regression: change the quantity after switching, change form, and reload the page. Confirm no price is shown for an invalid quantity.</li></ol>
+<p class="note">Illustrative example based on a real discovery pattern. No client names or internal figures are included.</p>
+</div>
+</html>
