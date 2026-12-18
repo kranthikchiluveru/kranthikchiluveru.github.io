@@ -13,7 +13,7 @@ p{margin:3px 0}ul,ol{margin:3px 0 3px 18px;padding:0}li{margin:1px 0}
 .sub{color:#52677b;margin:0 0 6px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
 .cols>div{min-width:0}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #dce4ec;padding:4px 7px;text-align:left;vertical-align:top}th{background:#eef4f7}
+table{border-collapse:collapse;width:100%;font-size:13px;break-inside:avoid}h2{break-after:avoid}td,th{border:1px solid #dce4ec;padding:4px 7px;text-align:left;vertical-align:top}th{background:#eef4f7}
 pre{background:#f3f6fa;border:1px solid #dce4ec;border-radius:6px;padding:8px 10px;margin:4px 0 8px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{border-left:4px solid #126b70;background:#edf7f7;padding:6px 10px;margin:6px 0}
 .pb{page-break-before:always;break-before:page}
@@ -48,12 +48,12 @@ pre{background:#f3f6fa;border:1px solid #dce4ec;border-radius:6px;padding:8px 10
 <tr><td>QA</td><td>Test coverage across drugs, strengths, forms, sites and devices.</td></tr></table>
 
 <div class="cols"><div>
-<h2>Benefit and success measures</h2>
-<ul><li>Fewer quantity re-entries after a strength change.</li>
-<li>Fewer exits from the drug page after a strength change.</li>
-<li>Higher coupon get, print or send rate for these sessions.</li>
-<li>Fewer support contacts about the reset.</li></ul>
-<p>Baseline comes from the existing events. Targets are set after the baseline is pulled.</p>
+<h2>Measurable success</h2>
+<p>Measured on sessions where a consumer sets a custom quantity, then changes strength.</p>
+<ul><li><b>Primary:</b> coupon action rate (get, print or send).</li>
+<li><b>Supporting:</b> quantity re-entry rate, exit rate after a strength change, time from strength change to coupon action, support contacts about the reset.</li>
+<li><b>Guardrails:</b> zero pricing mismatches; share of changes that fall back to the default; page errors and load time; results by site and app.</li></ul>
+<p>Baseline comes from existing events. Targets are set after the baseline is pulled.</p>
 </div><div>
 <h2>Risks and guardrails</h2>
 <ul><li>Showing a price for a quantity that is not valid for the new strength. Guardrail: zero pricing mismatches.</li>
@@ -114,6 +114,16 @@ Scenario: Same behavior on every site and app
   Given a consumer sets a custom quantity on any client site or app
   When the consumer changes strength
   Then the quantity is handled by the same rule</pre>
+
+<h2>Success metrics</h2>
+<table><tr><th style="width:22%">Type</th><th style="width:42%">Metric</th><th>How it is measured</th></tr>
+<tr><td>Primary</td><td>Coupon action rate (get, print, send) for sessions with a custom quantity and a strength change</td><td>Existing events, compared before and after, or in an A/B test</td></tr>
+<tr><td>Supporting</td><td>Quantity re-entry rate after a strength change</td><td>Quantity-change event following a strength-change event; should fall close to zero</td></tr>
+<tr><td>Supporting</td><td>Exit rate after a strength change; time to coupon action</td><td>Session analytics for the affected group</td></tr>
+<tr><td>Supporting</td><td>Support contacts about the reset</td><td>Support ticket tags; small volume, so a sanity check</td></tr>
+<tr><td>Guardrail</td><td>Pricing mismatches; share of strength changes that fall back to the default</td><td>Pricing checks and a kept-or-reset field on the quantity event; target of zero mismatches</td></tr>
+<tr><td>Guardrail</td><td>Page errors, load time, results by client site and app</td><td>Error and performance monitoring, split by site and app</td></tr></table>
+<p>Targets are set after the baseline is pulled from existing events. Review after a few weeks, once enough affected sessions have accumulated.</p>
 
 <h2>QA validation steps</h2>
 <ol><li>Open a drug page. Set the quantity to 85 on 40 mg. Switch to 20 mg. Confirm 85 remains, if valid, and the price matches the pricing source.</li>
