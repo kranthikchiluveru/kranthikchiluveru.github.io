@@ -28,9 +28,10 @@ a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px clamp(10px,1.4vw,22px);align-items:center;padding:12px max(3vw,16px);max-width:1400px}
 nav b{font-family:Outfit,system-ui,sans-serif;font-size:18px;margin-right:auto}
-nav a{text-decoration:none;font-size:15px;color:var(--soft);padding:6px 0}
+nav a{text-decoration:none;font-size:clamp(13px,1.05vw,15px);color:var(--soft);padding:6px 0;white-space:nowrap}
+@media(min-width:1000px){nav .wrap{flex-wrap:nowrap}nav b{white-space:nowrap}}
 nav a:hover,nav a:focus-visible{color:var(--ink)}
 .hero{background:var(--sky);color:var(--skyink)}
 .hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:28px}
